@@ -7,6 +7,7 @@ from typing import Callable, Optional, Protocol
 
 
 class NodeTransceiver(Protocol):
+    """Interface for whatever transport (simulated or hardware) moves packets."""
     def broadcast(self, sender: "Vehicle", msg: str) -> None:
         ...
 
@@ -44,20 +45,24 @@ class Vehicle:
         self._state_provider = provider
 
     def broadcast(self, msg):
+        """Send a message to all neighbors via the attached transceiver."""
         self._transceiver.broadcast(self, msg)
 
     def unicast(self, to, msg):
+        """Send a message to a single neighbor via the attached transceiver."""
         self._transceiver.unicast(self, to, msg)
 
     def receive(self, packet):
         self.queue.append(packet)
 
     def drain_queue(self):
+        """Pop all pending packets and return them in arrival order."""
         packets = list(self.queue)
         self.queue.clear()
         return packets
 
     def run(self, env: Optional["simpy.Environment"] = None):
+        """Protocol loop: handle inbound packets and emit periodic BSMs."""
         bsm_interval = 0.1  # seconds
         next_bsm_time = time.time() if env is None else env.now
         while True:
@@ -68,13 +73,14 @@ class Vehicle:
 
             now = time.time() if env is None else env.now
             if now >= next_bsm_time:
-                self._transceiver.broadcast(self, self._make_bsm())
+                self.broadcast(self._make_bsm())
                 next_bsm_time += bsm_interval
             # Yield a small timeout to keep simpy scheduler happy
             if env is not None:
                 yield env.timeout(0.001)
 
     def _make_bsm(self) -> str:
+        """Compose a Basic Safety Message from the current state."""
         state = self._state_provider()
         pos = state.get("position", (0, 0))
         speed = state.get("speed", 0)

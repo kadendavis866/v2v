@@ -54,9 +54,11 @@ class SimVehicle:
         self.vehicle.direction = direction
 
     def move(self, dt: float):
+        """Advance position along current direction at current speed."""
         self.vehicle.position = self.vehicle.position + self.vehicle.direction * self.vehicle.speed * dt
 
     def snapshot_state(self) -> dict:
+        """Expose state for networking (used when crafting BSMs)."""
         return {
             "position": self.vehicle.position,
             "direction": self.vehicle.direction,

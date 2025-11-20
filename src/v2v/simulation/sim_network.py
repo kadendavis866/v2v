@@ -13,6 +13,7 @@ from ..networking.packet import Packet
 
 
 class _SimulationTransceiver(NodeTransceiver):
+    """Transceiver that enqueues packets into SimNetwork's SimPy queue."""
     def __init__(self, enqueue_cb):
         self._enqueue = enqueue_cb
 
@@ -32,6 +33,7 @@ class _LinkVisual:
 
 
 class SimNetwork:
+    """SimPy-backed V2V medium that models latency, jitter, loss, and range limits."""
     def __init__(
         self,
         env: simpy.Environment,
@@ -55,10 +57,12 @@ class SimNetwork:
         self.env.process(self._dispatch_loop())
 
     def add_node(self, node: Vehicle):
+        """Register a node with the simulated medium and bind the shared transceiver."""
         node.attach_transceiver(self._transceiver)
         self.nodes[node.UUID] = node
 
     def remove_node(self, uuid):
+        """Unregister a node and drop link visuals that referenced it."""
         node = self.nodes.pop(uuid, None)
         if node:
             node.attach_transceiver(None)
@@ -71,6 +75,7 @@ class SimNetwork:
         self._queue.put(packet)
 
     def _dispatch_loop(self):
+        """SimPy process: dequeue, apply latency/jitter, then deliver packets."""
         while True:
             packet: Packet = yield self._queue.get()
             latency = self.base_latency + random.uniform(0.0, self.jitter)
@@ -93,6 +98,7 @@ class SimNetwork:
                 self._send_packet(packet, sender, receiver, "unicast")
 
     def _send_packet(self, packet: Packet, sender: Vehicle, dst_node: Vehicle, packet_type: str):
+        """Deliver packet if within range and record a short-lived visual link."""
         distance = np.linalg.norm(np.array(sender.position) - np.array(dst_node.position))
         if distance < self.signal_length:
             dst_node.receive(packet)
@@ -106,6 +112,7 @@ class SimNetwork:
         ]
 
     def draw_links(self, screen):
+        """Render transient link lines for recently delivered packets."""
         remaining: list[_LinkVisual] = []
         for link in self.links:
             color = (0, 255, 0) if link.packet_type == "broadcast" else (0, 0, 255)

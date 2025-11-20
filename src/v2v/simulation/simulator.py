@@ -43,6 +43,7 @@ class Simulator:
             self.env.process(sim_vehicle.vehicle.run(self.env))
 
     def run(self):
+        """Event loop: handle input, advance the SimPy clock, then render a frame."""
         running = True
         paused = False
         sim_time = 0.0
@@ -70,6 +71,7 @@ class Simulator:
         pygame.quit()
 
     def _draw_frame(self):
+        """Clear screen, draw vehicles + transient link visuals, respawn off-screen vehicles."""
         self.screen.fill((0, 0, 0))
         for vehicle in self.sim_vehicles:
             vehicle.draw(self.screen)
