@@ -1,0 +1,25 @@
+digraph V2V {
+  rankdir=LR;
+  node [shape=box, style=rounded, fontname="Arial", fontsize=11];
+
+  app [label="app.py\n(entry)"];
+  sim [label="Simulation\n(vehicle motion,\ncollision checks)"];
+  net [label="Networking\n(protocol state,\nBSM/CWM emit)"];
+  transport [label="SimNetwork\n(range/latency/loss,\nlink visuals)"];
+  viz [label="Visualization\n(Pygame render,\ninput, clock step)"];
+  metrics [label="Metrics/Control\n(stats, tuning)"];
+
+  app -> sim;
+  app -> net;
+  app -> viz;
+  app -> metrics;
+
+  sim -> net [label="state feed"];
+  net -> transport [label="messages"];
+  transport -> net [label="deliver"];
+  sim -> viz [label="positions"];
+  transport -> viz [label="link draws"];
+  metrics -> net [label="config"];
+  metrics -> sim [label="params"];
+  metrics -> transport [label="loss/latency"];
+}

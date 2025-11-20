@@ -1,0 +1,15 @@
+[project]
+name = "v2v"
+version = "0.1.0"
+dependencies = [
+  "pygame",
+  "numpy",
+  "simpy"
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [{ include = "v2v", from = "src" }]
